@@ -1,8 +1,11 @@
 import express from "express";
 import { protectRoute } from "../middlewares/auth.middleware.js";
 import { signup, login, logout, updateProfile } from "../controller/auth.controller.js";
+import { arcjetProtection } from "../middlewares/arcjet.middleware.js";
 
 const router = express.Router();
+
+router.use(arcjetProtection);
 
 router.post("/signup", signup);
 
