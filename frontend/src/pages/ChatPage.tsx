@@ -1,7 +1,7 @@
 function ChatPage() {
     return (
         <div>
-            Chat Page
+            <h1>You are now logged IN</h1>
         </div>
     )
 }
