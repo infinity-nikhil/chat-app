@@ -1,9 +1,13 @@
+import { useAuthStore } from "../store/useAuthStore";
+
 function ChatPage() {
+    const { logout } = useAuthStore();
+
     return (
-        <div>
-            <h1>You are now logged IN</h1>
+        <div className="z-10">
+            <button onClick={logout} className="auth-link">Logout</button>
         </div>
-    )
+    );
 }
 
 export default ChatPage;

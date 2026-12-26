@@ -13,9 +13,12 @@ interface AuthStore {
   isLoading: boolean;
   isCheckingAuth: boolean;
   isSigningUp: boolean;
+  isLoggingIn: boolean;
   loginTest: () => void;
   checkAuth: () => void;
   signup: (data: any) => Promise<void>;
+  login: (data: any) => Promise<void>;
+  logout: () => void;
 }
 
 //This is just a function
@@ -25,6 +28,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   isLoading: false,
   isCheckingAuth: true,
   isSigningUp: false,
+  isLoggingIn: false,
 
   //this function is good for test and learning purpose but it won't do a thing
   loginTest: () => {
@@ -60,5 +64,31 @@ export const useAuthStore = create<AuthStore>((set) => ({
     } finally {
       set({ isSigningUp: false });
     }
-  }
+  },
+
+  login: async(data: any) => {
+    set({ isLoggingIn: true });
+
+    try {
+      const res = await axiosInstance.post("/auth/login", data);
+      set({ authUser: res.data });
+
+      toast.success("Logged in successfully");
+    } catch (error) {
+      toast.error("Error in logging in");
+    } finally {
+      set({ isLoggingIn: false });
+    }
+  },
+
+  logout: async () => {
+    try {
+      await axiosInstance.post("/auth/logout");
+      set({ authUser: null });
+      toast.success("Logged out successfully");
+    } catch (error) {
+      toast.error("Error logging out");
+      console.log("Logout error:", error);
+    }
+  },
 }));
