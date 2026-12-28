@@ -8,7 +8,7 @@ router.use(protectRoute);
 
 router.get("/getAllContacts", getAllContacts);
 
-router.get("/getMtContacts", getChatPartenrs);
+router.get("/getMyContacts", getChatPartenrs);
 
 router.get("/getUserById/:id", getMessagesByUserId);
 
