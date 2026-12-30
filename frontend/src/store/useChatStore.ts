@@ -12,18 +12,31 @@ import toast from "react-hot-toast";
 //the endpoints we need -> get it from the backend -> getAll contacts, get my contacts, getuser by id, send user by id
 //to 4 functions in total i.e. 4 api calls
 
+interface allContacts{
+    _id: string,
+    profilePic: string,
+    fullName: string,
+}
+
+interface chats{
+    _id: string,
+    profilePic: string,
+    fullName: string,
+}
+
 interface chatStore{
     isLoading: boolean,
-    allContacts: [],
-    chats: [],
+    allContacts: allContacts[],
+    chats: chats[],
     activeTab: String,
     selectedUser: any,
-    //isSoundEnabled: boolean,  didn't get this feature
+    //isSoundEnabled: boolean | null, // didn't get this feature
 
     //function
     getAllContacts: () => Promise<void>;
     getMyChatPartners: () => Promise<void>;
     setActiveTab: (tab: String) => void;
+    setSelectedUser: (selectedUser: any) => void;
 }
 
 export const useChatStore = create<chatStore>((set, get) => ({
@@ -32,7 +45,7 @@ export const useChatStore = create<chatStore>((set, get) => ({
     chats: [],
     activeTab: "",
     selectedUser: null,
-    //isSoundEnabled: localStorage.getItem("isSoundEnabled") === true,
+    //isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled")) === true,
 
     //toggle sound
     // toggleSound: () => {

@@ -6,6 +6,9 @@ import { useAuthStore } from './store/useAuthStore';
 import { useEffect } from 'react';
 import PageLoader from './components/PageLoader';
 
+// import UsersLoadingSkeleton from "./components/UsersLoadingSkeleton";
+// import NoChatsFound from "./components/NoChatsFound";
+
 import { Toaster } from 'react-hot-toast';
 
 function App() {
@@ -35,9 +38,12 @@ function App() {
     <button onClick={checkAuth} className='z-10'>Check the user</button> */}
 
     <Routes>
+        <Route path="/" element={<ChatPage/>} />
         <Route path="/" element={authUser ? <ChatPage /> : <Navigate to={"/login"} />} />
         <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to={"/"} />} />
         <Route path="/signup" element={!authUser ? <SignUpPage /> : <Navigate to={"/"} />} />
+        {/* <Route path="/show" element={<UsersLoadingSkeleton/>}/>
+        <Route path="/noChat" element={<NoChatsFound/>}/> */}
     </Routes>
 
     <Toaster/>

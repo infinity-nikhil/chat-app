@@ -5,9 +5,10 @@ import toast from "react-hot-toast";
 //A catch here in authUser i have defined an age feature but in db no such feild exists
 interface AuthStore {
   authUser: {
-    name: string;
+    fullName: string;
     _id: number;
     age: number;
+    profilePic: string;
   } | null;
   isLoggedIn: boolean;
   isLoading: boolean;
@@ -19,11 +20,12 @@ interface AuthStore {
   signup: (data: any) => Promise<void>;
   login: (data: any) => Promise<void>;
   logout: () => void;
+  updateProfile: (data: any) => Promise<void>;
 }
 
 //This is just a function
 export const useAuthStore = create<AuthStore>((set) => ({
-  authUser: { name: "john", _id: 123, age: 25 },
+  authUser: { fullName: "john", _id: 123, age: 25, profilePic: "just Something"},
   isLoggedIn: false,
   isLoading: false,
   isCheckingAuth: true,
@@ -91,4 +93,16 @@ export const useAuthStore = create<AuthStore>((set) => ({
       console.log("Logout error:", error);
     }
   },
+
+  updateProfile: async(data: any) => {
+    try {
+      const res = await axiosInstance.post("auth/update-profile", data);
+      set({ authUser: res.data });
+      toast.success("Profile Updated");
+    } catch (error) {
+      console.log("There was some error updoalding the image");
+      toast.error("Some error occured while updating the profile");
+    }
+  },
+  
 }));
