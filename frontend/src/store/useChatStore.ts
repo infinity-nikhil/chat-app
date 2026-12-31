@@ -30,13 +30,14 @@ interface chatStore{
     chats: chats[],
     activeTab: String,
     selectedUser: any,
-    //isSoundEnabled: boolean | null, // didn't get this feature
+    isSoundEnabled: boolean, // didn't get this feature
 
     //function
     getAllContacts: () => Promise<void>;
     getMyChatPartners: () => Promise<void>;
     setActiveTab: (tab: String) => void;
     setSelectedUser: (selectedUser: any) => void;
+    toggleSound: () => void;
 }
 
 export const useChatStore = create<chatStore>((set, get) => ({
@@ -45,13 +46,15 @@ export const useChatStore = create<chatStore>((set, get) => ({
     chats: [],
     activeTab: "",
     selectedUser: null,
-    //isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled")) === true,
+    isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled") ?? "false") === true,
+    //or we could simply have done 
+    //isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled")!) === true,
 
     //toggle sound
-    // toggleSound: () => {
-    //     localStorage.setItem("isSoundEnabled", !get().isSoundEnabled);
-    //     set({ isSoundEnabled: !get().isSoundEnabled });
-    // },
+    toggleSound: () => {
+        localStorage.setItem("isSoundEnabled", (!get().isSoundEnabled).toString());
+        set({ isSoundEnabled: !get().isSoundEnabled });
+    },
 
     setActiveTab: (tab: String) => set({ activeTab: tab }),
 
