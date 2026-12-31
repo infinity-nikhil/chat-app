@@ -18,6 +18,15 @@ interface allContacts{
     fullName: string,
 }
 
+interface messaages{
+    _id: string,
+    senderId: Number,
+    text: string,
+    receiverId: Number,
+    image: string,
+    createdAt: string,
+}
+
 interface chats{
     _id: string,
     profilePic: string,
@@ -28,6 +37,7 @@ interface chatStore{
     isLoading: boolean,
     allContacts: allContacts[],
     chats: chats[],
+    messages: messaages[],
     activeTab: String,
     selectedUser: any,
     isSoundEnabled: boolean, // didn't get this feature
@@ -38,14 +48,16 @@ interface chatStore{
     setActiveTab: (tab: String) => void;
     setSelectedUser: (selectedUser: any) => void;
     toggleSound: () => void;
+    getMessageByUserId: (userId: string) => Promise<void>;
 }
 
 export const useChatStore = create<chatStore>((set, get) => ({
     isLoading: false,
     allContacts: [],
     chats: [],
+    messages: [],
     activeTab: "",
-    selectedUser: null,
+    selectedUser: [],
     isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled") ?? "false") === true,
     //or we could simply have done 
     //isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled")!) === true,
@@ -87,5 +99,18 @@ export const useChatStore = create<chatStore>((set, get) => ({
         } finally {
             set({ isLoading: false });
         }
-    }
+    },
+
+    getMessageByUserId: async (userId: string) => {
+        set({ isLoading: true });
+        try {
+            const res = await axiosInstance.post(`/messages/${userId}`);
+            set({ messages: res.data});
+        } catch (error) {
+            console.log("Error in getting the user", error);
+            toast.error("Error in getting the user message");
+        } finally {
+            set({ isLoading: false });
+        }
+    },
 }))
