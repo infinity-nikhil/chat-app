@@ -7,6 +7,7 @@
 import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
+import { useAuthStore } from "./useAuthStore";
 
 //ok Now the APIS 
 //the endpoints we need -> get it from the backend -> getAll contacts, get my contacts, getuser by id, send user by id
@@ -20,11 +21,12 @@ interface allContacts{
 
 interface messaages{
     _id: string,
-    senderId: Number,
+    senderId: String,
     text: string,
-    receiverId: Number,
+    receiverId: String,
     image: string,
     createdAt: string,
+    isOptimistic: boolean,
 }
 
 interface chats{
@@ -49,6 +51,7 @@ interface chatStore{
     setSelectedUser: (selectedUser: any) => void;
     toggleSound: () => void;
     getMessageByUserId: (userId: string) => Promise<void>;
+    sendMessage: (messageData: any) => Promise<void>
 }
 
 export const useChatStore = create<chatStore>((set, get) => ({
@@ -113,4 +116,33 @@ export const useChatStore = create<chatStore>((set, get) => ({
             set({ isLoading: false });
         }
     },
+
+    //send message function call
+    sendMessage: async (messageData: any) => {
+        const { selectedUser, messages } = get(); // ??
+        const { authUser } = useAuthStore.getState(); // ??
+
+        const tempId = `temp-${Date.now()}`;
+
+        const optimisticMessage = {
+            _id: tempId,
+            senderId: authUser!._id,
+            receiverId: selectedUser._id,
+            text: messageData.text,
+            image: messageData.image,
+            createdAt: new Date().toISOString(),
+            isOptimistic: true, //// flag to identify optimistic messages (optional)
+        }
+
+        // immidetaly update the ui by adding the message
+        set({ messages: [...messages, optimisticMessage] });
+
+        try {
+            const res = await axiosInstance.post(`/messages/send${selectedUser._id}`, messageData);
+            set({ messages: messages.concat(res.data) });
+        } catch (error) {
+            set({ messages: messages });
+            toast.error("something wnet wrong while sending the message");
+        }
+    }
 }))

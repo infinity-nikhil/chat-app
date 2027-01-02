@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 interface AuthStore {
   authUser: {
     fullName: string;
-    _id: number;
+    _id: String;
     age: number;
     profilePic: string;
   } | null;
@@ -25,7 +25,7 @@ interface AuthStore {
 
 //This is just a function
 export const useAuthStore = create<AuthStore>((set) => ({
-  authUser: { fullName: "john", _id: 123, age: 25, profilePic: "just Something"},
+  authUser: { fullName: "john", _id: "123", age: 25, profilePic: "just Something"},
   isLoggedIn: false,
   isLoading: false,
   isCheckingAuth: true,

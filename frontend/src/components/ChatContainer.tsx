@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import ChatHeader from "./ChatHeader";
@@ -9,10 +9,17 @@ import MessagesLoadingSkeleton from "./MessagesLoadingSkeleton.";
 function ChatContainer() {
   const { selectedUser, getMessageByUserId, messages, isLoading } = useChatStore();
   const { authUser } = useAuthStore();
+  const messageEndRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(()=> {
     getMessageByUserId(selectedUser._id);
   }, [selectedUser, getMessageByUserId]);
+
+  useEffect(() => {
+    if (messageEndRef.current) {
+      messageEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages]);
 
   return (
     <>
@@ -37,11 +44,16 @@ function ChatContainer() {
                   )}
                   {msg.text && <p className="mt-2">{msg.text}</p>}
                   <p className="text-xs mt-1 opacity-75 flex items-center gap-1">
-                    {new Date(msg.createdAt).toISOString().slice(11, 16)}
+                    {new Date(msg.createdAt).toLocaleTimeString(undefined, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </p>
                 </div>
               </div>
             ))}
+            {/* scroll target */}
+            <div ref={messageEndRef}></div>
           </div>
         ) : isLoading ? (
           <MessagesLoadingSkeleton />
